@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ksfungarden Digital Concierge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&family=Noto+Sans+JP:wght@300;500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f7f5f0 0%, #eef3f5 100%);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            overflow: hidden;
+            -webkit-user-select: none;
+            color: #3e4a42;
+        }
+
+        /* 左側：垂直サイドバー */
+        .sidebar {
+            width: 340px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            padding: 35px 25px;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(123, 143, 130, 0.2);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-style: italic;
+            font-weight: 500;
+            color: #2d3e34;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .date-time-box {
+            color: #7b8f82;
+            margin-bottom: 15px;
+        }
+
+        #current-date {
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+            margin-bottom: 2px;
+            font-weight: 300;
+        }
+
+        #current-time {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #3e4a42;
+            letter-spacing: 0.05em;
+        }
+
+        /* 言語セレクター */
+        .lang-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(123, 143, 130, 0.3);
+            border-radius: 10px;
+            padding: 8px 5px;
+            font-size: 0.85rem;
+            color: #4a5a50;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .lang-btn.active {
+            background: #7b8f82;
+            color: #fff;
+            border-color: #7b8f82;
+        }
+
+        /* メニューボタン */
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex-grow: 1;
+            justify-content: center;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            background: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 18px 15px;
+            box-shadow: 0 6px 20px rgba(123, 143, 130, 0.06);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-left: 20px;
+        }
+
+        .menu-btn.active {
+            background: #3e4a42;
+            transform: scale(0.98);
+            box-shadow: none;
+        }
+
+        .menu-btn.active .menu-label {
+            color: #fff;
+        }
+
+        .menu-btn:active:not(.active) {
+            transform: scale(0.96);
+            background: #f0f5f2;
+        }
+
+        .menu-icon {
+            font-size: 1.8rem;
+        }
+
+        .menu-label {
+            font-weight: 600;
+            color: #3e4a42;
+            font-size: 1.05rem;
+        }
+
+        /* 右側：メインエリア */
+        .main-content {
+            flex-grow: 1;
+            position: relative;
+            height: 100%;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            height: 85%;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 28px;
+            padding: 50px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.04);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            animation: fadeIn 0.4s ease forwards;
+            overflow-y: auto;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page h3 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #2c3830;
+            border-bottom: 2px solid #7b8f82;
+            padding-bottom: 10px;
+        }
+
+        .page p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #4a5a50;
+        }
+
+        #page-home {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            backdrop-filter: none;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+        }
+
+        #page-home.active {
+            display: flex;
+        }
+
+        .welcome-title {
+            font-size: 2.8rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .vtuber-image {
+            height: 55vh;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.12));
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        body.page-open .vtuber-image {
+            position: absolute;
+            bottom: 30px;
+            right: 50px;
+            height: 25vh;
+            z-index: 200;
+        }
+
+        .vtuber-balloon {
+            display: none;
+            position: absolute;
+            bottom: 29vh;
+            right: 60px;
+            background: #3e4a42;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            z-index: 200;
+            cursor: pointer;
+        }
+
+        body.page-open .vtuber-balloon {
+            display: block;
+        }
+
+        .vtuber-balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 40px;
+            border-width: 8px 8px 0;
+            border-style: solid;
+            border-color: #3e4a42 transparent;
+        }
+
+        .highlight-box {
+            background: #fff;
+            border-left: 6px solid #7b8f82;
+            padding: 20px;
+            border-radius: 0 16px 16px 0;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">Ksfungarden</div>
+            <div class="date-time-box">
+                <div id="current-date">----.--.-- (---)</div>
+                <div id="current-time">00:00</div>
+            </div>
+
+            <div class="lang-selector">
+                <button class="lang-btn active" id="btn-lang-ja" onclick="switchLanguage('ja')">日本語</button>
+                <button class="lang-btn" id="btn-lang-en" onclick="switchLanguage('en')">English</button>
+                <button class="lang-btn" id="btn-lang-tw" onclick="switchLanguage('tw')">繁體中文</button>
+                <button class="lang-btn" id="btn-lang-ko" onclick="switchLanguage('ko')">한국어</button>
+            </div>
+        </div>
+
+        <div class="menu-container">
+            <div class="menu-btn" id="btn-wifi" onclick="showPage('wifi')">
+                <span class="menu-icon">🛜</span>
+                <span class="menu-label" id="text-menu-wifi">Wi-Fi & 館内案内</span>
+            </div>
+            <div class="menu-btn" id="btn-room" onclick="showPage('room')">
+                <span class="menu-icon">🍹</span>
+                <span class="menu-label" id="text-text-room">お部屋のご案内</span>
+            </div>
+            <div class="menu-btn" id="btn-workshop" onclick="showPage('workshop')">
+                <span class="menu-icon">🌿</span>
+                <span class="menu-label" id="text-menu-workshop">植物の植え付け体験</span>
+            </div>
+            <div class="menu-btn" id="btn-spots" onclick="showPage('spots')">
+                <span class="menu-icon">🗺️</span>
+                <span class="menu-label" id="text-menu-spots">周辺のおすすめ</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <div id="page-home" class="page active">
+            <div>
+                <h2 class="welcome-title" id="text-home-title">Welcome to our Garden</h2>
+                <p style="color: #7b8f82; font-size: 1.2rem;" id="text-home-sub">お好きなメニューをタッチしてください</p>
+            </div>
+            <img src="http://googleusercontent.com/image_generation_content/1" class="vtuber-image" onclick="goHome()"
+                alt="VTuber">
+        </div>
+
+        <div id="page-wifi" class="page">
+            <h3 id="text-page-wifi-title">🛜 Wi-Fi & 館内案内</h3>
+            <p id="text-page-wifi-p1">客室内では高速無料Wi-Fiをご利用いただけます。</p>
+            <div class="highlight-box">
+                <p style="margin:0; font-weight:bold; font-size:1.4rem;">SSID: Ks_Fun_Garden_Guest</p>
+                <p style="margin:0; font-weight:bold; font-size:1.4rem; color:#cd853f;">Password: fun_succulent_2026</p>
+            </div>
+            <p id="text-page-wifi-p2">■ チェックアウト：11:00</p>
+        </div>
+
+        <div id="page-room" class="page">
+            <h3 id="text-page-room-title">🍹 お部屋のご案内</h3>
+            <p id="text-page-room-p1"><strong>■ 冷蔵庫内のお飲み物</strong><br>すべてフリードリンクです。ご自由にお召し上がりください。</p>
+            <p id="text-page-room-p2"><strong>■ プロジェクター</strong><br>枕元のリモコンで起動し、大画面で動画をお楽しみいただけます。</p>
+        </div>
+
+        <div id="page-workshop" class="page">
+            <h3 id="text-page-workshop-title">🌿 植物の植え付け体験</h3>
+            <p id="text-page-workshop-p1">旅の思い出に、多肉植物のワークショップはいかがですか？</p>
+            <p id="text-page-workshop-p2">フロントスタッフ、またはこちらの画面から予約できるシステムを現在準備中です。</p>
+        </div>
+
+        <div id="page-spots" class="page">
+            <h3 id="text-page-spots-title">🗺️ 周辺のおすすめ</h3>
+            <p id="text-page-spots-p1"><strong>🏖️ 秘密のビーチ</strong><br>車で5分。エメラルドグリーンの海が広がります。</p>
+            <p id="text-page-spots-p2"><strong>🍽️ 地元カフェ</strong><br>徒歩8分。沖縄の家庭料理が絶品です。</p>
+        </div>
+
+        <div class="vtuber-balloon" id="text-balloon" onclick="goHome()">トップに戻る</div>
+        <img id="moving-vtuber" src="http://googleusercontent.com/image_generation_content/1" class="vtuber-image"
+            style="display:none;" onclick="goHome()" alt="VTuber">
+    </div>
+
+    <script>
+        // 1. 各言語の翻訳データ
+        const translations = {
+            ja: {
+                menuWifi: "Wi-Fi & 館内案内",
+                menuRoom: "お部屋のご案内",
+                menuWorkshop: "植物の植え付け体験",
+                menuSpots: "周辺のおすすめ",
+                homeTitle: "Welcome to our Garden",
+                homeSub: "お好きなメニューをタッチしてください",
+                balloon: "トップに戻る",
+                wifiTitle: "🛜 Wi-Fi & 館内案内",
+                wifiP1: "客室内では高速無料Wi-Fiをご利用いただけます。",
+                wifiP2: "■ チェックアウト：11:00",
+                roomTitle: "🍹 お部屋のご案内",
+                roomP1: "<strong>■ 冷蔵庫内のお飲み物</strong><br>すべてフリードリンクです。ご自由にお召し上がりください。",
+                roomP2: "<strong>■ プロジェクター</strong><br>枕元のリモコンで起動し、大画面で動画をお楽しみいただけます。",
+                workshopTitle: "🌿 植物の植え付け体験",
+                workshopP1: "旅の思い出に、多肉植物のワークショップはいかがですか？",
+                workshopP2: "フロントスタッフ、またはこちらの画面から予約できるシステムを現在準備中です。",
+                spotsTitle: "🗺️ 周辺のおすすめ",
+                spotsP1: "<strong>🏖️ 秘密のビーチ</strong><br>車で5分。エメラルドグリーンの海が広がります。",
+                spotsP2: "<strong>🍽️ 地元カフェ</strong><br>徒歩8分。沖縄の家庭料理が絶品です。"
+            },
+            en: {
+                menuWifi: "Wi-Fi & Info",
+                menuRoom: "Room Guide",
+                menuWorkshop: "Planting Experience",
+                menuSpots: "Local Attractions",
+                homeTitle: "Welcome to our Garden",
+                homeSub: "Please touch any menu to start.",
+                balloon: "Back to Top",
+                wifiTitle: "🛜 Wi-Fi & Resort Guide",
+                wifiP1: "High-speed free Wi-Fi is available throughout your room.",
+                wifiP2: "■ Check-out Time: 11:00 AM",
+                roomTitle: "🍹 Room Amenities",
+                roomP1: "<strong>■ Mini-bar / Refrigerator</strong><br>All drinks in the refrigerator are free. Please help yourself.",
+                roomP2: "<strong>■ Projector</strong><br>Turn it on with the remote by your bed to enjoy videos on the big wall.",
+                workshopTitle: "🌿 Succulent Planting Workshop",
+                workshopP1: "Would you like to join our succulent planting workshop as a memory of your trip?",
+                workshopP2: "An online booking system for this experience is currently under preparation.",
+                spotsTitle: "🗺️ Recommended Spots",
+                spotsP1: "<strong>🏖️ Secret Hidden Beach</strong><br>5 mins drive. A beautiful emerald green beach with very few people.",
+                spotsP2: "<strong>🍽️ Local Traditional Cafe</strong><br>8 mins walk. Try the delicious local Okinawan home cooking lunches."
+            },
+            tw: {
+                menuWifi: "Wi-Fi & 館內資訊",
+                menuRoom: "客房設備指南",
+                menuWorkshop: "多肉植物組盆體驗",
+                menuSpots: "周邊推薦景點",
+                homeTitle: "Welcome to our Garden",
+                homeSub: "請點擊左側選單開始導覽",
+                balloon: "返回首頁",
+                wifiTitle: "🛜 Wi-Fi & 館內資訊",
+                wifiP1: "客房內提供免費高速Wi-Fi無線網路。",
+                wifiP2: "■ 退房時間：11:00 AM",
+                roomTitle: "🍹 客房設備指南",
+                roomP1: "<strong>■ 客房冰箱飲品</strong><br>冰箱內的所有飲料及在地酒水皆為免費提供，請盡情享用。",
+                roomP2: "<strong>■ 投影機使用說明</strong><br>使用床頭的白色遙控器開啟電源，即可在大螢幕上享受精彩影音。",
+                workshopTitle: "🌿 多肉植物組盆體驗",
+                workshopP1: "要不要挑選喜歡的植物與可愛插籤，親手製作一份專屬的旅途紀念呢？",
+                workshopP2: "目前正在籌備可直接從本螢幕進行線上預約的系統，敬請期待。",
+                spotsTitle: "🗺️ 周邊推薦景點",
+                spotsP1: "<strong>🏖️ 私房秘境海灘</strong><br>車程約5分鐘。避開人潮，獨享一整片翡翠綠的美麗海景與絕美夕陽。",
+                spotsP2: "<strong>🍽️ 在地古民家咖啡廳</strong><br>徒步約8分鐘。可以品嚐到沖繩道地老奶奶手作的精緻島蔬菜料理。"
+            },
+            ko: {
+                menuWifi: "Wi-Fi & 안내",
+                menuRoom: "객실 이용 안내",
+                menuWorkshop: "다육식물 심기 체험",
+                menuSpots: "주변 추천 명소",
+                homeTitle: "Welcome to our Garden",
+                homeSub: "원하시는 메뉴를 터치해 주세요",
+                balloon: "처음으로",
+                wifiTitle: "🛜 Wi-Fi & 숙소 안내",
+                wifiP1: "객실 내에서 고속 무료 Wi-Fi를 이용하실 수 있습니다.",
+                wifiP2: "■ 체크아웃 시간: 오전 11:00",
+                roomTitle: "🍹 객실 설비 안내",
+                roomP1: "<strong>■ 미니바 (냉장고)</strong><br>냉장고 안의 모든 음료와 음주류는 무료입니다. 편하게 드세요.",
+                roomP2: "<strong>■ 빔 프로젝터</strong><br>침대 머리맡의 흰색 리모컨으로 전원을 켜고 대화면으로 영상을 즐기세요.",
+                workshopTitle: "🌿 다육식물 심기 워크숍",
+                workshopP1: "여행의 추억으로 나만의 작은 다육식물 미니 정원을 만들어보지 않으시겠어요?",
+                workshopP2: "본 화면에서 바로 예약할 수 있는 온라인 시스템을 현재 준비 중입니다.",
+                spotsTitle: "🗺️ 주변 추천 스폿",
+                spotsP1: "<strong>🏖️ 숨겨진 비밀 해변</strong><br>차로 5분 거리. 에메랄드빛 바다를 조용히 독점할 수 있는 로컬 명소입니다.",
+                spotsP2: "<strong>🍽️ 로컬 옛날집 카페</strong><br>도보 8분 거리. 신선한 섬 야채로 만든 맛있는 오키나와 가정식을 맛보세요."
+            }
+        };
+
+        // 2. 言語を切り替える関数
+        function switchLanguage(lang) {
+            // ボタンのアクティブ状態の切り替え
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-lang-' + lang).classList.add('active');
+
+            // 各所のテキストを一斉に書き換え
+            document.getElementById('text-menu-wifi').textContent = translations[lang].menuWifi;
+            document.getElementById('text-text-room').textContent = translations[lang].menuRoom;
+            document.getElementById('text-menu-workshop').textContent = translations[lang].menuWorkshop;
+            document.getElementById('text-menu-spots').textContent = translations[lang].menuSpots;
+
+            document.getElementById('text-home-title').textContent = translations[lang].homeTitle;
+            document.getElementById('text-home-sub').textContent = translations[lang].homeSub;
+            document.getElementById('text-balloon').textContent = translations[lang].balloon;
+
+            document.getElementById('text-page-wifi-title').textContent = translations[lang].wifiTitle;
+            document.getElementById('text-page-wifi-p1').innerHTML = translations[lang].wifiP1;
+            document.getElementById('text-page-wifi-p2').innerHTML = translations[lang].wifiP2;
+
+            document.getElementById('text-page-room-title').textContent = translations[lang].roomTitle;
+            document.getElementById('text-page-room-p1').innerHTML = translations[lang].roomP1;
+            document.getElementById('text-page-room-p2').innerHTML = translations[lang].roomP2;
+
+            document.getElementById('text-page-workshop-title').textContent = translations[lang].workshopTitle;
+            document.getElementById('text-page-workshop-p1').innerHTML = translations[lang].workshopP1;
+            document.getElementById('text-page-workshop-p2').innerHTML = translations[lang].workshopP2;
+
+            document.getElementById('text-page-spots-title').textContent = translations[lang].spotsTitle;
+            document.getElementById('text-page-spots-p1').innerHTML = translations[lang].spotsP1;
+            document.getElementById('text-page-spots-p2').innerHTML = translations[lang].spotsP2;
+        }
+
+        // 3. ページ表示切り替えの関数
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('btn-' + pageId).classList.add('active');
+            document.body.classList.add('page-open');
+            document.querySelector('#page-home .vtuber-image').style.display = 'none';
+            document.getElementById('moving-vtuber').style.display = 'block';
+        }
+
+        // 4. ホームに戻る関数
+        function goHome() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-home').classList.add('active');
+            document.body.classList.remove('page-open');
+            document.querySelector('#page-home .vtuber-image').style.display = 'block';
+            document.getElementById('moving-vtuber').style.display = 'none';
+        }
+
+        // 5. 時計と日付をリアルタイム更新する関数（完全復活）
+        function updateDateTime() {
+            const now = new Date();
+            const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const dayName = days[now.getDay()];
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+
+            document.getElementById('current-date').textContent = `${y}.${m}.${d} (${dayName})`;
+            document.getElementById('current-time').textContent = `${hh}:${mm}`;
+        }
+
+        // 1秒ごとに時計を再計算して動かす
+        setInterval(updateDateTime, 1000);
+        updateDateTime(); // 起動時に一度実行
+    </script>
+</body>
+
+</html>
